@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="AWS SSO Role Switcher">
+  <rect width="128" height="128" rx="24" fill="#232f3e"/>
+  <path d="M34 42h42a18 18 0 0 1 0 36H51" fill="none" stroke="#ff9900" stroke-width="10" stroke-linecap="round"/>
+  <path d="M53 30 31 42l22 12" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M75 98 97 86 75 74" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

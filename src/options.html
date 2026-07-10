@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AWS SSO Role Switcher Setup</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>AWS SSO Role Switcher</h1>
+          <p>Configure source SSO roles and target role switch mappings.</p>
+        </div>
+        <label class="toggle">
+          <input id="enabled" type="checkbox">
+          <span>Enabled</span>
+        </label>
+      </header>
+
+      <form id="settings">
+        <section class="toolbar">
+          <h2>Switch Mappings</h2>
+          <button id="addRule" type="button" class="secondary">Add Mapping</button>
+        </section>
+
+        <div id="rules"></div>
+
+        <section class="yaml-panel">
+          <div class="toolbar">
+            <div>
+              <h2>YAML Configuration</h2>
+              <p>Edit the same configuration as YAML, or use it for backup and restore.</p>
+            </div>
+            <div class="actions">
+              <button id="syncYaml" type="button" class="secondary">Update YAML</button>
+              <button id="applyYaml" type="button" class="secondary">Apply YAML</button>
+            </div>
+          </div>
+
+          <label>
+            Configuration YAML
+            <textarea id="yamlConfig" spellcheck="false"></textarea>
+          </label>
+
+          <div class="actions">
+            <button id="backupConfig" type="button" class="secondary">Backup to File</button>
+            <label class="file-button">
+              Restore from File
+              <input id="restoreConfig" type="file" accept=".yaml,.yml,text/yaml,text/plain">
+            </label>
+          </div>
+        </section>
+
+        <footer>
+          <button type="submit">Save All</button>
+          <p id="status" role="status"></p>
+        </footer>
+      </form>
+    </main>
+
+    <template id="ruleTemplate">
+      <fieldset class="rule">
+        <div class="rule-header">
+          <label class="toggle">
+            <input data-field="enabled" type="checkbox">
+            <span>Mapping enabled</span>
+          </label>
+          <button type="button" class="danger" data-action="remove">Remove</button>
+        </div>
+
+        <div class="grid">
+          <label>
+            Source account ID
+            <input data-field="sourceAccountId" inputmode="numeric" autocomplete="off" maxlength="14" required spellcheck="false">
+          </label>
+
+          <label>
+            Source SSO role
+            <input data-field="sourceRoleName" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+
+        <label>
+          AWS access portal URL
+          <input data-field="sourceStartUrl" type="url" autocomplete="off" placeholder="Optional, for example https://d-9067ead5f7.awsapps.com/start" spellcheck="false">
+        </label>
+
+        <div class="grid">
+          <label>
+            Target account ID
+            <input data-field="targetAccountId" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Optional, uses source account ID when blank" spellcheck="false">
+          </label>
+
+          <label>
+            Target role
+            <input data-field="targetRoleName" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+
+        <div class="split">
+          <label>
+            Display name
+            <input data-field="targetDisplayName" autocomplete="off" spellcheck="false">
+          </label>
+
+          <label>
+            Color
+            <input data-field="targetColor" type="color">
+          </label>
+        </div>
+      </fieldset>
+    </template>
+
+    <script src="config.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

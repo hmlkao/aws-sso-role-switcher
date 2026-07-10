@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AWS SSO Role Switcher</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>AWS SSO Role Switcher</h1>
+        <button id="openOptions" type="button" class="secondary">Setup</button>
+      </header>
+
+      <section id="rules"></section>
+      <p id="status" role="status"></p>
+    </main>
+
+    <template id="ruleTemplate">
+      <article class="rule">
+        <div>
+          <h2 data-field="title"></h2>
+          <p data-field="detail"></p>
+        </div>
+        <button type="button" data-action="start">Start</button>
+      </article>
+    </template>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
