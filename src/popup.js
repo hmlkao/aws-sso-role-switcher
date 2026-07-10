@@ -23,7 +23,7 @@ function renderRule(rule) {
   const ruleElement = fragment.querySelector(".rule");
   const title = rule.targetDisplayName || rule.targetRoleName;
   const source = `${rule.sourceAccountId} / ${rule.sourceRoleName}`;
-  const targetAccountId = AwsSsoConfig.effectiveTargetAccountId(rule);
+  const targetAccountId = AwsSsoConfig.normalizeAccountId(rule.targetAccountId);
   const target = targetAccountId ? `${targetAccountId} / ${rule.targetRoleName}` : rule.targetRoleName;
   const startButton = ruleElement.querySelector('[data-action="start"]');
 

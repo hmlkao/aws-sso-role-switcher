@@ -3,6 +3,7 @@
 const lastSwitchesByTab = new Map();
 const pendingSwitchesByTab = new Map();
 const switchRoleRulesByTab = new Map();
+const loggedOutSourceSessions = new Set();
 
 async function getConfig() {
   const stored = await browser.storage.sync.get(null);
@@ -36,6 +37,31 @@ function pendingRuleMatchesIdentity(rule, identity) {
   const detectedAccountId = AwsSsoConfig.normalizeAccountId(identity.accountId);
 
   return roleMatches && (!detectedAccountId || AwsSsoConfig.accountMatches(detectedAccountId, rule.sourceAccountId));
+}
+
+function targetRuleMatchesIdentity(rule, identity) {
+  const roleMatches = AwsSsoConfig.roleMatches(identity.roleName, rule.targetRoleName);
+  const detectedAccountId = AwsSsoConfig.normalizeAccountId(identity.accountId);
+  const targetAccountId = AwsSsoConfig.effectiveTargetAccountId(rule);
+
+  return roleMatches && (!detectedAccountId || detectedAccountId === targetAccountId);
+}
+
+async function logoutSourceSession(sessionId) {
+  const normalizedSessionId = String(sessionId || "").trim();
+
+  if (!normalizedSessionId || loggedOutSourceSessions.has(normalizedSessionId)) {
+    return;
+  }
+
+  loggedOutSourceSessions.add(normalizedSessionId);
+  try {
+    await fetch(`https://us-east-1.signin.aws.amazon.com/sessions/${encodeURIComponent(normalizedSessionId)}/v1/logout`, {
+      credentials: "include"
+    });
+  } catch (_error) {
+    loggedOutSourceSessions.delete(normalizedSessionId);
+  }
 }
 
 function findRuleForSwitchRolePage(config, url) {
@@ -150,11 +176,35 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
     return { ok: true, rule };
   }
 
+  if (message.type === "source-session-selected" && sender.tab) {
+    const tabKey = String(sender.tab.id);
+    const tabRule = switchRoleRulesByTab.get(tabKey);
+
+    if (!tabRule) {
+      return { ok: false, error: "No active switch-role mapping for this tab." };
+    }
+
+    switchRoleRulesByTab.set(tabKey, {
+      ...tabRule,
+      sourceSessionId: message.sessionId || "",
+      selectedAt: Date.now()
+    });
+    return { ok: true };
+  }
+
   if (message.type !== "aws-identity-detected" || !sender.tab) {
     return undefined;
   }
 
   const tabId = String(sender.tab.id);
+  const switchRoleState = switchRoleRulesByTab.get(tabId);
+  if (switchRoleState && targetRuleMatchesIdentity(switchRoleState.rule, message)) {
+    if (switchRoleState.sourceSessionId) {
+      await logoutSourceSession(switchRoleState.sourceSessionId);
+    }
+    return { ok: true };
+  }
+
   const pending = pendingSwitchesByTab.get(tabId);
   const config = await getConfig();
   const rule = pending && pendingRuleMatchesIdentity(pending.rule, message) ? pending.rule : findMatchingRule(config, message);

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "AWS SSO Role Switcher",
-  "version": "0.1.5",
+  "version": "0.1.9",
   "description": "Automatically switches from configured AWSReservedSSO roles into target AWS Console roles.",
   "icons": {
     "128": "assets/icon.svg"
@@ -11,7 +11,8 @@
     "tabs",
     "webNavigation",
     "*://*.console.aws.amazon.com/*",
-    "*://signin.aws.amazon.com/*"
+    "*://signin.aws.amazon.com/*",
+    "*://*.signin.aws.amazon.com/*"
   ],
   "background": {
     "scripts": ["src/config.js", "src/background.js"]
@@ -38,10 +39,13 @@
       "run_at": "document_idle"
     }
   ],
-  "applications": {
+  "browser_specific_settings": {
     "gecko": {
       "id": "aws-sso-role-switcher@example.local",
-      "strict_min_version": "109.0"
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   }
 }

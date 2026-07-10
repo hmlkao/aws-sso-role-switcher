@@ -75,18 +75,75 @@ function candidateSessionElements() {
   return Array.from(candidates);
 }
 
+function possibleSessionId(value) {
+  const text = String(value || "").trim();
+
+  if (!text || text === "on" || text.length < 8) {
+    return "";
+  }
+
+  const logoutMatch = text.match(/\/sessions\/([^/\s?#]+)\/v1\/logout/);
+  if (logoutMatch && logoutMatch[1]) {
+    return logoutMatch[1];
+  }
+
+  const sessionMatch = text.match(/\bsession(?:Id|ID|[-_ ]id)?["'=:\s]+([A-Za-z0-9._:-]{8,})/);
+  if (sessionMatch && sessionMatch[1]) {
+    return sessionMatch[1];
+  }
+
+  if (/^[A-Za-z0-9._:-]{12,}$/.test(text) && !/@/.test(text) && !/AWSReservedSSO_/.test(text) && !/^\d{12}$/.test(text)) {
+    return text;
+  }
+
+  return "";
+}
+
+function extractSessionId(element) {
+  const values = [];
+
+  let node = element;
+  for (let depth = 0; node && depth < 6; depth += 1) {
+    for (const attribute of node.attributes || []) {
+      values.push(attribute.value);
+    }
+    node = node.parentElement;
+  }
+
+  for (const descendant of element.querySelectorAll ? element.querySelectorAll("*") : []) {
+    for (const attribute of descendant.attributes || []) {
+      values.push(attribute.value);
+    }
+  }
+
+  for (const value of values) {
+    const sessionId = possibleSessionId(value);
+    if (sessionId) {
+      return sessionId;
+    }
+  }
+
+  return "";
+}
+
 function clickSourceSession(rule) {
   const match = candidateSessionElements()
     .filter((element) => accountMatchesText(element.textContent, rule.sourceAccountId) && roleMatchesText(element.textContent, rule.sourceRoleName))
     .sort((first, second) => normalizeText(first.textContent).length - normalizeText(second.textContent).length)[0];
 
   if (!match) {
-    return false;
+    return {
+      selected: false,
+      sessionId: ""
+    };
   }
 
   const radio = match.matches('input[type="radio"], [role="radio"]') ? match : match.querySelector('input[type="radio"], [role="radio"]');
   (radio || match).click();
-  return true;
+  return {
+    selected: true,
+    sessionId: extractSessionId(match) || (radio ? extractSessionId(radio) : "")
+  };
 }
 
 function labelTextFor(input) {
@@ -175,7 +232,13 @@ async function automateSwitchRolePage(rule) {
     const filled = fillSwitchRoleForm(rule);
     const switchButton = findSwitchButton();
 
-    if (selected && filled && switchButton) {
+    if (selected.selected && filled && switchButton) {
+      if (selected.sessionId) {
+        await browser.runtime.sendMessage({
+          type: "source-session-selected",
+          sessionId: selected.sessionId
+        });
+      }
       switchButton.click();
       return;
     }

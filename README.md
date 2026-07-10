@@ -2,9 +2,14 @@
 
 Firefox WebExtension that automatically switches AWS Console sessions from configured AWS SSO reserved roles, such as `AWSReservedSSO_standard-switch-role-1`, into configured target IAM roles, such as `admin-role`.
 
-## Why JavaScript
-
-Firefox add-ons use the WebExtensions API, so JavaScript is the best fit. It keeps the extension dependency-free and lets the add-on use native browser APIs for storage, tab navigation, and AWS Console page detection.
+- [AWS SSO Role Switcher](#aws-sso-role-switcher)
+  - [Install for local testing](#install-for-local-testing)
+  - [YAML Configuration](#yaml-configuration)
+  - [How it works](#how-it-works)
+  - [AWS sign-out limitation](#aws-sign-out-limitation)
+  - [Package](#package)
+  - [License](#license)
+  - [Versioning](#versioning)
 
 ## Install for local testing
 
@@ -37,9 +42,9 @@ cooldownSeconds: 45
 mappings:
   - id: "admin-prod"
     enabled: true
-    sourceAccountId: "210987654321"
+    sourceAccountId: "111111111111"
     sourceRoleName: "AWSReservedSSO_standard-switch-role-1"
-    sourcePortalUrl: "https://d-9067ead5f7.awsapps.com/start"
+    sourcePortalUrl: "https://d-aaaaaaaaaa.awsapps.com/start"
     targetAccountId: "" # uses sourceAccountId when empty
     targetRoleName: "admin-role"
     targetDisplayName: "admin-role"
@@ -53,16 +58,22 @@ Use **Backup to File** to download the current form configuration as a `.yaml` f
 The popup shows one **Start** button for each enabled mapping. When a mapping has an AWS access portal URL, the button opens a source-console URL composed from that portal URL, source account ID, and source role:
 
 ```text
-https://d-9067ead5f7.awsapps.com/start/#/console?account_id=893471992313&role_name=standard-switch-role-1
+https://d-aaaaaaaaaa.awsapps.com/start/#/console?account_id=111111111111&role_name=standard-switch-role-1
 ```
 
 Once AWS Console loads in the configured source SSO role, the content script detects the current assumed-role identity and immediately navigates the tab to AWS's role-switch URL:
 
 ```text
-https://signin.aws.amazon.com/switchrole?account=123456789012&roleName=admin-role&displayName=admin-role&color=5599ff
+https://signin.aws.amazon.com/switchrole?account=111111111111&roleName=admin-role&displayName=admin-role&color=5599ff
 ```
 
 On the AWS switch-role page, the add-on selects the configured source session from the **Switch from** choices, fills the configured target account ID, role name, and display name, then submits the form.
+
+After the target role is detected in the AWS Console, the add-on calls the source session logout endpoint when the AWS switch-role page exposed a source session ID:
+
+```text
+https://us-east-1.signin.aws.amazon.com/sessions/<session-id>/v1/logout
+```
 
 If a mapping has no AWS access portal URL, the **Start** button opens the target AWS role-switch URL directly.
 
@@ -77,8 +88,12 @@ AWS does not expose a browser-level way to sign out only the temporary source as
 Create a distributable ZIP from the repository root:
 
 ```sh
-zip -r aws-sso-role-switcher.zip manifest.json src assets README.md CHANGELOG.md
+zip -r aws-sso-role-switcher.zip manifest.json src assets README.md CHANGELOG.md LICENSE
 ```
+
+## License
+
+This add-on is licensed under the Mozilla Public License 2.0 (`MPL-2.0`). MPL-2.0 is a good fit for a Firefox add-on because it is maintained by Mozilla, is supported by AMO, and keeps modifications to the add-on source files open while still allowing practical reuse.
 
 ## Versioning
 

@@ -4,6 +4,29 @@ All notable changes to this project are documented here.
 
 Version numbers use `major.minor.patch`. The initial add-on release is `0.1.0`; every later change increments the patch version unless a larger version bump is intentionally chosen.
 
+## 0.1.9 - 2026-07-10
+
+- Chose Mozilla Public License 2.0 (`MPL-2.0`) for the add-on.
+- Added `LICENSE`.
+- Documented the selected license in the README.
+
+## 0.1.8 - 2026-07-10
+
+- Added `browser_specific_settings.gecko.data_collection_permissions` to satisfy Mozilla Add-on Developer Hub validation.
+- Declared `required: ["none"]` because the add-on does not transmit collected data to the developer.
+- Moved Gecko metadata from the legacy `applications` key to `browser_specific_settings`.
+
+## 0.1.7 - 2026-07-10
+
+- Hid target account ID in the popup when it is not explicitly configured.
+- Kept the source-account fallback for switch-role automation.
+
+## 0.1.6 - 2026-07-10
+
+- Added best-effort logout for the source AWS Console session after the target role is detected.
+- Captured the selected source session ID from the AWS switch-role page when AWS exposes it in the DOM.
+- Added host permission for regional AWS signin endpoints such as `us-east-1.signin.aws.amazon.com`.
+
 ## 0.1.5 - 2026-07-10
 
 - Used the source account ID as the target account ID fallback when target account ID is empty.
