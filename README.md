@@ -8,6 +8,7 @@ Firefox WebExtension that automatically switches AWS Console sessions from confi
   - [How it works](#how-it-works)
   - [AWS sign-out limitation](#aws-sign-out-limitation)
   - [Package](#package)
+  - [Release publishing](#release-publishing)
   - [License](#license)
   - [Versioning](#versioning)
 
@@ -90,6 +91,15 @@ Create a distributable ZIP from the repository root:
 ```sh
 zip -r aws-sso-role-switcher.zip manifest.json src assets README.md CHANGELOG.md LICENSE
 ```
+
+## Release publishing
+
+GitHub Releases trigger `.github/workflows/publish-amo.yml`. The workflow stages the extension source, runs `web-ext lint`, and uploads a listed version to Mozilla Add-ons with `web-ext sign`.
+
+Configure these GitHub repository settings before publishing a release:
+
+- Repository variable `MOZILLA_JWT_ISSUER`: the AMO JWT issuer/API key
+- Repository secret `MOZILLA_JWT_SECRET`: the AMO JWT secret/API secret
 
 ## License
 
