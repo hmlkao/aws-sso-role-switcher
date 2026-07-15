@@ -1,0 +1,51 @@
+name: Publish to Mozilla Add-ons
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Upload extension to AMO
+    runs-on: ubuntu-latest
+
+    env:
+      WEB_EXT_API_KEY: ${{ vars.MOZILLA_JWT_ISSUER }}
+      WEB_EXT_API_SECRET: ${{ secrets.MOZILLA_JWT_SECRET }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify AMO credentials are configured
+        run: |
+          test -n "$WEB_EXT_API_KEY"
+          test -n "$WEB_EXT_API_SECRET"
+
+      - name: Prepare extension source
+        run: |
+          mkdir -p dist/source
+          cp -R manifest.json src assets README.md CHANGELOG.md LICENSE dist/source/
+
+      - name: Lint extension
+        run: npx --yes web-ext@8 lint --source-dir dist/source
+
+      - name: Upload listed version to Mozilla Add-ons
+        run: >
+          npx --yes web-ext@8 sign
+          --source-dir dist/source
+          --artifacts-dir dist/artifacts
+          --channel listed
+          --api-key "$WEB_EXT_API_KEY"
+          --api-secret "$WEB_EXT_API_SECRET"
+          --approval-timeout 1800000
+          --no-input

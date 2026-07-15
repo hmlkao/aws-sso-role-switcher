@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 Version numbers use `major.minor.patch`. The initial add-on release is `0.1.0`; every later change increments the patch version unless a larger version bump is intentionally chosen.
 
+## 0.1.10 - 2026-07-10
+
+- Added a GitHub Actions release workflow that lints and uploads the extension to Mozilla Add-ons.
+- Documented the required `MOZILLA_JWT_ISSUER` repository variable and `MOZILLA_JWT_SECRET` repository secret.
+
 ## 0.1.9 - 2026-07-10
 
 - Chose Mozilla Public License 2.0 (`MPL-2.0`) for the add-on.
